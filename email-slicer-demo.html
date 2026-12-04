@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email-Slicer – Proposed UI</title>
+<style>
+:root{
+  --bg:#000;--panel:#0d0d0d;--panel2:#141414;--line:#262626;--text:#f2f2f2;--muted:#9a9a9a;
+  --gold:#f5b400;--red:#c4000d;--green:#3ddc97;--goldbg:#2a2208;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:14px;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+textarea.field{color:var(--text)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Header */
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 32px;border-bottom:1px solid var(--line);position:relative;z-index:20}
+.left{display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:.3px}
+.logo i{width:22px;height:22px;border-radius:50%;background:var(--red);display:inline-block}
+.logo b{color:var(--gold);font-weight:800}
+.pill{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;background:var(--panel2)}
+.pill.gold{border-color:#7a5d00;color:var(--gold);background:var(--goldbg)}
+.right{display:flex;align-items:center;gap:22px}
+.usage{text-align:right;line-height:1.35;white-space:nowrap}
+.usage b{display:block;font-size:13px;font-weight:600}
+.usage span{display:block;font-size:12px;color:var(--muted)}
+.divider{width:1px;height:34px;background:var(--line)}
+.user{display:flex;align-items:center;gap:8px;background:none;border:0;font-weight:600}
+.user i{width:18px;height:18px;border:2px solid var(--muted);border-radius:50%}
+
+/* Integration dropdown */
+.dd{position:relative;width:300px}
+.dd-btn{width:100%;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 12px;text-align:left}
+.dd-btn:hover,.dd.open .dd-btn{border-color:var(--gold)}
+.dd-label{font-size:11px;color:var(--muted);display:block;font-weight:700;letter-spacing:.6px}
+.dd-val{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-txt{flex:1;min-width:0}
+.caret{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;margin-right:4px}
+.dd.open .caret{transform:rotate(-135deg)}
+.badge{border:1px solid #1d7a55;color:var(--green);background:#0a2a1e;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+.panel{display:none;position:absolute;top:calc(100% + 6px);right:0;width:360px;max-width:92vw;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.7)}
+.dd.open .panel{display:block}
+.hint{color:var(--gold);font-size:12px;margin:0 2px 8px}
+.search{width:100%;background:#000;border:1px solid var(--line);border-radius:4px;padding:9px 12px;margin-bottom:8px}
+.search:focus{outline:none;border-color:var(--gold)}
+.list{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0a0a0a;border:1px solid var(--line);border-radius:4px;padding:9px 12px;text-align:left;width:100%}
+.opt:hover{border-color:#555}
+.opt.sel{border-color:var(--gold);background:var(--goldbg)}
+.opt strong{display:block;font-weight:600;font-size:13px}
+.opt small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.opt.sel small.s{color:var(--gold)}
+.empty{color:var(--muted);padding:14px;text-align:center}
+.add{margin-top:8px;width:100%;background:none;border:1px solid var(--red);border-radius:4px;padding:10px;font-weight:800;letter-spacing:.5px}
+.add:hover{background:#2a0003}
+
+/* Main */
+main{width:100%;max-width:var(--mw,760px);min-width:0;margin:0 auto;padding:32px 24px 80px}
+:root{--side:300px}
+.layout{display:grid;grid-template-columns:var(--side) 1fr;min-height:calc(100vh - 62px)}
+.side{border-right:1px solid var(--line);padding:32px 28px}
+.side-in{position:sticky;top:24px}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;font-size:12px;letter-spacing:.4px}
+.step .n{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px}
+.step.on{color:var(--text)}
+.step.on .n{background:var(--gold);border-color:var(--gold);color:#000}
+.step+.step::before{content:"";position:absolute;left:14px;top:-18px;width:2px;height:16px;background:var(--line)}
+.step{position:relative;margin-top:18px}.step:first-child{margin-top:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 24px}
+.upload{text-align:center;padding:36px 40px}
+.icon{width:48px;height:48px;margin:0 auto 14px;border:3px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:24px;font-weight:700}
+h1{font-size:28px;font-weight:900;letter-spacing:.5px;margin-bottom:10px}
+.sub{color:var(--muted);margin-bottom:22px}
+.btn{border:0;font-weight:800;letter-spacing:.6px;padding:12px 30px;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:hover{background:#e0000f}
+.btn.gold{background:#7a5d00;color:#1a1300}
+.btn.gold:hover{background:var(--gold)}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);clip-path:none;padding:10px 22px;border-radius:4px}
+.btn.ghost:hover{border-color:var(--gold)}
+.sec{border-top:1px solid var(--line);margin-top:28px;padding-top:22px}
+.sec h2{font-size:13px;font-weight:800;letter-spacing:.8px;margin-bottom:6px}
+.sec p{font-size:11px;color:var(--muted);margin-bottom:12px}
+.field{width:100%;background:#0a0a0a;border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:10px;display:block;text-align:left}
+.field::placeholder{color:#666}
+label.l{display:block;text-align:left;font-size:12px;color:var(--muted);margin-bottom:6px}
+.foot{margin-top:20px;display:flex;justify-content:center}
+.status{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:10px 32px;border-top:1px solid var(--line);background:#000;font-size:12px}
+.status .ok{color:var(--green)}
+@media(max-width:1100px){
+  header{flex-wrap:wrap}
+  .right{flex-wrap:wrap;gap:14px;width:100%;justify-content:flex-end}
+}
+@media(max-width:800px){
+  .layout{grid-template-columns:1fr}
+  .side{border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  .steps{flex-direction:row;flex-wrap:wrap;gap:10px 16px;position:static}
+  .step{margin-top:0}.step+.step::before{display:none}
+  .dd{width:100%}.divider{display:none}
+  .upload{padding:28px 18px}
+}
+
+.step.done{color:var(--text)}
+.step.done .n{background:var(--gold);border-color:var(--gold);color:#000}
+.step.done+.step::before{background:var(--gold)}
+.sep{height:1px;background:var(--line);margin:24px 0}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.ctl .fn{display:flex;justify-content:space-between;font-family:Consolas,monospace;font-size:13px;margin-bottom:12px}
+.ctl .fn em{font-style:normal;color:var(--muted);font-size:12px}
+.ctl p{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+.ctl p b{color:#cfcfcf}
+.ctl .btn.red{width:100%;margin-bottom:14px}
+.ctl .rule{border-top:1px solid var(--line);margin-bottom:14px}
+.ctl small{display:block;font-size:11px;color:var(--muted);margin-top:10px;line-height:1.45}
+.frame{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:32px}
+.canvas{position:relative;background:#fff;max-width:654px;margin:0 auto;user-select:none}
+.canvas .blk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:hidden}
+.canvas .b{background:#2b2b2b;border-radius:4px;height:16px}
+.canvas .b.h{height:34px;border-radius:5px}
+.canvas .b.l{background:#c9c9c9;height:10px}
+.canvas .pill{background:#848d82;border-radius:30px;height:54px;width:388px;max-width:80%;display:grid;place-items:center}
+.canvas .pill i{display:block;height:12px;width:40%;background:#fff;border-radius:3px;opacity:.9}
+.canvas .ph{background:#e9e9e9;border-radius:6px;position:relative;overflow:hidden}
+.canvas .ph::before{content:"";position:absolute;width:46%;aspect-ratio:1;border-radius:50%;background:#d2d2d2;left:27%;top:14%}
+.canvas .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:#fafafa;border-radius:40% 40% 0 0}
+.canvas .row{display:flex;gap:16px;width:88%}
+.canvas .col{flex:1;display:flex;flex-direction:column;gap:10px;align-items:center}
+.slice{position:absolute;left:-12px;right:-12px;height:16px;margin-top:-8px;cursor:ns-resize;touch-action:none;z-index:5}
+.slice::before{content:"";position:absolute;left:12px;right:12px;top:7px;border-top:2px dashed #7d7d7d}
+.slice:hover::before,.slice.drag::before{border-color:var(--red)}
+.top{position:fixed;bottom:58px;left:calc(var(--side) + (100% - var(--side))/2 + 392px);width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:#000;color:var(--gold);font-size:22px;line-height:1;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.top.show{opacity:1;pointer-events:auto}
+.top:hover{background:var(--goldbg)}
+@media(max-width:1180px){.top{left:auto;right:16px}}
+@media(max-width:800px){.side-in{position:static}}
+
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--gold);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:0;margin-bottom:18px}
+.tpl{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:18px}
+.tpl label{display:block;font-weight:800;font-size:13px;letter-spacing:.5px;margin-bottom:10px}
+.tpl .field{margin-bottom:8px}
+.tpl .hl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.uni{display:block;width:60%;margin:12px auto;background:none;border:1px dashed #3a3a3a;border-radius:20px;padding:8px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:1px}
+.uni:hover{border-color:var(--gold);color:var(--gold)}
+.sc{position:relative;background:#181818;border:1px solid var(--line);border-radius:8px;padding:18px 18px 20px;overflow:hidden}
+.sc .x{position:absolute;top:0;right:0;width:44px;height:38px;border:0;background:#4a0a0e;color:#fff;border-bottom-left-radius:18px;font-size:14px}
+.sc .x:hover{background:var(--red)}
+.sc .tg{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.sc .tg .sp{flex:1}
+.chip{background:none;border:1px solid #444;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;letter-spacing:.4px;color:#ccc}
+.chip.on{border-color:var(--gold);color:var(--gold);background:var(--goldbg)}
+.thumb{height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-bottom:18px}
+.thumb i{display:block;height:12px;background:#2b2b2b;border-radius:3px}
+.sc h3{font-size:12px;font-weight:800;letter-spacing:.6px;margin-bottom:8px}
+.sc .alt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ai{background:#0e2a30;border:1px solid #2b7080;color:#b8eaf5;border-radius:999px;padding:6px 14px;font-size:11px;font-weight:800;letter-spacing:.4px}
+.ai:hover{border-color:#6fd0e6}
+.sc textarea.field{height:84px;resize:vertical;margin-bottom:16px;font-family:inherit}
+.sc .field:last-child{margin-bottom:0}
+.bubble{position:fixed;top:24px;left:calc(var(--side) + (100% - var(--side))/2 + 392px);width:216px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;z-index:25;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.bubble h4{font-size:12px;font-weight:800;letter-spacing:.6px;margin-bottom:10px}
+.bubble .r{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.bubble .r b{color:var(--gold)}
+.bubble .r.m b{color:var(--text)}
+.bubble .pb{height:6px;background:#222;border-radius:6px;overflow:hidden;margin-bottom:10px}
+.bubble .pb span{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),#d98900);transition:width .2s}
+.bubble .r.m{margin-bottom:3px}
+.af{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-weight:700;font-size:13px;margin-bottom:14px}
+.sw{width:46px;height:26px;border-radius:999px;border:0;background:#333;position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#000;transition:left .15s}
+.sw[aria-checked=true]{background:var(--gold)}
+.sw[aria-checked=true]::after{left:23px}
+#controls2 .btn.red{width:100%}
+@media(max-width:1180px){.bubble{position:static;width:100%;margin-bottom:18px}}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+.ov.show{display:flex}
+.modal{background:var(--panel);border:1px solid #2a2a2a;border-radius:16px;padding:24px;width:100%;max-width:520px;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+.modal h2{font-size:20px;font-weight:900;letter-spacing:.4px;margin-bottom:14px}
+.modal>p{color:#c4c4c4;font-size:13px;line-height:1.5;margin-bottom:22px}
+.stats{background:#141414;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:20px}
+.stats div{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:5px 0}
+.stats span{color:#ffd400}
+.stats b{color:var(--text)}
+.stats b.warn{color:#ff6b6b}
+.chk{display:flex;align-items:center;gap:12px;background:#141414;border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:13px;margin-bottom:20px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--gold)}
+.acts{display:flex;justify-content:flex-end;gap:14px}
+.acts .btn{padding:12px 20px;font-size:13px}
+.btn.yes{background:var(--gold);color:#000;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);padding:12px 28px}
+.btn.yes:hover{background:#ffc928}
+
+.imports{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:28px}
+.imports .sec{border-top:0;margin-top:0;padding:22px 22px 0;display:flex;flex-direction:column}
+.imports .sec:first-child{padding-left:0}
+.imports .sec:last-child{padding-right:0;border-left:1px solid var(--line)}
+.imports .sec .btn{margin-top:auto;align-self:center}
+.imports .sec .field:last-of-type{margin-bottom:16px}
+@media(max-width:700px){
+  .imports{grid-template-columns:1fr}
+  .imports .sec,.imports .sec:first-child,.imports .sec:last-child{padding:22px 0 0;border-left:0}
+  .imports .sec+.sec{border-top:1px solid var(--line);margin-top:22px}
+}
+
+.tray{display:flex;justify-content:center;align-items:stretch;gap:14px;margin:4px auto 0}
+.dcards:empty{display:none}
+.plus.empty{width:100%;max-width:360px;height:150px;font-size:64px;font-weight:300}
+.plus{width:54px;background:none;border:1px dashed #4a4a4a;border-radius:14px;color:var(--gold);font-size:30px;line-height:1;display:grid;place-items:center}
+.plus:hover:not(:disabled){border-color:var(--gold);background:var(--goldbg)}
+.plus:disabled{opacity:.3;cursor:not-allowed}
+.dcards{display:flex;gap:14px}
+.dc{position:relative;width:158px;background:#0a0a0a;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
+.dc .th{height:124px;display:flex;flex-direction:column}
+.dc .th div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.dc .th i{display:block;height:6px;border-radius:2px;background:#2b2b2b}
+.dc .th .pl{height:12px;border-radius:8px;background:#848d82;width:46%}
+.dc .in{padding:12px 14px 14px}
+.dc strong{display:block;font-size:13px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc small{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+.dc .rm{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;border:1px solid #444;background:#000;color:#ddd;font-size:11px}
+.dc .rm:hover{border-color:var(--red);color:#fff}
+.dcount{color:var(--muted);font-size:12px;margin:14px 0 16px}
+@media(max-width:700px){.dcards{flex-wrap:wrap;justify-content:center}.tray{flex-wrap:wrap}.plus{width:100%;height:48px}}
+
+.layout{grid-template-areas:"side main"}
+.layout.s4{grid-template-columns:var(--side) minmax(0,1fr) 240px;grid-template-areas:"side main bub"}
+.side{grid-area:side}main{grid-area:main}
+.bubble{grid-area:bub;position:sticky;top:24px;left:auto;width:auto;align-self:start;margin:32px 20px 0 0;display:flex;flex-direction:column;gap:12px;background:none;border:0;padding:0;box-shadow:none;max-height:calc(100vh - 48px);overflow:auto;border-radius:0}
+.bubble[hidden]{display:none}
+.bp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.bp h4{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frames{display:grid;gap:16px;align-items:start}
+.frames>div{min-width:0}
+.fl{text-align:center;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:8px}
+.frames.m .frame{padding:14px}
+.cols{display:grid;gap:18px;align-items:start}
+.col4{min-width:0}
+.cols.m .sc{padding:14px 12px 16px}
+.cols.m .chip{padding:6px 10px;font-size:11px}
+@media(max-width:1100px){
+  .layout.s4{grid-template-columns:var(--side) minmax(0,1fr);grid-template-areas:"side bub" "side main"}
+  .bubble{position:static;flex-direction:row;flex-wrap:wrap;margin:24px 24px 0;max-height:none}
+  .bp{flex:1 1 200px}
+}
+@media(max-width:800px){
+  .layout,.layout.s4{grid-template-columns:1fr;grid-template-areas:"side" "bub" "main"}
+  .frames,.cols{grid-template-columns:1fr!important}
+}
+.sc .tg{padding-right:34px}
+.logo b{margin-left:-8px}
+
+.tray{width:100%;margin-left:auto;margin-right:auto}
+.dcards{flex:1;min-width:0}
+.dc,.slot{flex:1 1 0;min-width:0;width:auto}
+.slot{position:relative;min-height:208px;border:1px dashed #3a3a3a;border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.slot .sp1{width:100%;flex:1;min-height:70px;background:none;border:0;border-radius:8px;color:var(--gold);font-size:52px;font-weight:300;line-height:1}
+.slot .sp1:hover{background:var(--goldbg)}
+.slot .cap{font-size:10px;font-weight:800;letter-spacing:.8px;color:var(--muted)}
+.slot .so{width:100%;background:#141414;border:1px solid var(--line);border-radius:4px;padding:8px 6px;font-size:11px;font-weight:800;letter-spacing:.5px}
+.slot .so:hover{border-color:var(--gold)}
+.slot .so.gold{background:#7a5d00;color:#1a1300;border-color:#7a5d00}
+.slot .so.gold:hover{background:var(--gold)}
+.slot .field{margin:0;padding:8px 10px;font-size:12px}
+.slot .lnk{background:none;border:0;color:var(--muted);font-size:11px;text-decoration:underline}
+.slot .rm{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;border:1px solid #444;background:#000;color:#ddd;font-size:11px}
+.slot .rm:hover{border-color:var(--red);color:#fff}
+
+.tray{position:relative;display:block}
+.tray .plus{position:absolute;left:100%;top:0;bottom:0;width:44px;margin-left:10px}
+.tray .plus:disabled{display:none}
+@media(max-width:800px){.tray .plus{position:static;display:block;width:100%;height:44px;margin:10px 0 0}}
+
+.done-h{text-align:center;margin:8px 0 34px}
+.done-h h1{font-size:46px;letter-spacing:1px;color:#fff;margin-bottom:12px;text-shadow:0 0 18px rgba(245,180,0,.6),0 0 44px rgba(245,180,0,.28)}
+.done-h p{color:var(--muted);font-size:14px}
+#done.n1{max-width:716px;margin:0 auto}
+#done.n2,#done.n3{display:grid;gap:18px;align-items:start}
+#done.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#done.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rc{background:#101010;border:1px solid var(--red);padding:28px}
+.n1 .rc{display:grid;grid-template-columns:240px 1fr;gap:36px;padding:40px}
+.prev{height:360px;overflow:hidden;border:1px solid #333;border-radius:8px;background:#fff}
+.n2 .prev,.n3 .prev{height:300px;margin-bottom:22px}
+.prev .canvas{max-width:none}
+.rr{margin-bottom:18px}
+.rl{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.6px;color:var(--muted);margin-bottom:6px}
+.rl i{width:8px;height:8px;border-radius:2px;background:var(--gold);display:block}
+.rv{font-weight:800;font-size:17px;word-break:break-word}
+.rv.g{color:var(--gold)}
+.rv.f{font:12px Consolas,monospace;font-weight:400;color:#ccc}
+.acts2{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:24px;margin-top:6px}
+.acts2 .btn{width:100%;text-align:left;padding:14px 18px}
+.btn.yel{background:var(--gold);color:#000}
+.btn.yel:hover{background:#ffc928}
+.shared{display:flex;gap:14px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.shared .btn{min-width:220px}
+@media(max-width:800px){#done.n2,#done.n3{grid-template-columns:1fr}.n1 .rc{grid-template-columns:1fr}}
+.accwarn{background:#2a0508;border:1px solid var(--red);color:#ff9aa2;border-radius:6px;padding:10px 14px;font-size:13px;margin:0 auto 16px;max-width:420px}
+.accwarn[hidden]{display:none}
+.dd.err .dd-btn{border-color:var(--red);box-shadow:0 0 0 3px rgba(196,0,13,.25);animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.dd.err .dd-btn{animation:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="left">
+    <div class="logo"><i></i>EMAIL-<b>SLICER</b></div>
+    <span class="pill gold">Role: SAMURAI</span>
+    <span class="pill">Plan: TENNO</span>
+  </div>
+
+  <div class="right">
+  <div class="usage"><b>299 of 850 used</b><span>Renews on Dec 22, 2026</span></div>
+  <div class="divider"></div>
+  <!-- Integration dropdown -->
+  <div class="dd" id="dd">
+    <button class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false">
+      <span class="dd-txt">
+        <span class="dd-label">EMAIL PROVIDER</span>
+        <span class="dd-val" id="ddVal">Select an integration</span>
+      </span>
+      <span class="badge" id="ddBadge" hidden>Connected</span>
+      <span class="caret"></span>
+    </button>
+    <div class="panel" id="panel">
+      <p class="hint">Pick the connected email provider this template will be uploaded to.</p>
+      <input class="search" id="search" type="search" placeholder="Search email provider integrations" autocomplete="off">
+      <div class="list" id="list" role="listbox"></div>
+      <button class="add" type="button">ADD INTEGRATION</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <button class="user"><i></i>Monetize Mail</button>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="side">
+  <div class="side-in">
+  <nav class="steps" id="steps" aria-label="Progress">
+    <div class="step on"><span class="n">1</span>UPLOAD</div>
+    <div class="step"><span class="n">2</span>PREPARE</div>
+    <div class="step"><span class="n">3</span>SLICE</div>
+    <div class="step"><span class="n">4</span>GENERATE ALT TEXTS</div>
+    <div class="step"><span class="n">5</span>UPLOAD TO ESP</div>
+  </nav>
+  <div id="controls" hidden>
+    <div class="sep"></div>
+    <div class="ctl">
+      <div class="fn"><span id="fname">Slice 1.png</span><em id="count">4 lines</em></div>
+      <p>Edit your slices: <b>double-click a line to delete it</b>, <b>double-click the design to add one</b>, or <b>drag to move</b>. When you're done, confirm below.</p>
+      <button class="btn red" id="confirm">CONFIRM SLICES</button>
+      <div class="rule"></div>
+      <button class="btn ghost" id="startOver">START OVER</button>
+      <small>If this job has not been uploaded, you can continue it later from the Dashboard.</small>
+    </div>
+  </div>
+  <div id="controls2" hidden>
+    <div class="sep"></div>
+    <div class="af"><span>Auto-fill all missing links</span><button class="sw" id="autofill" role="switch" aria-checked="true" aria-label="Auto-fill all missing links"></button></div>
+    <button class="btn red" id="create" style="width:100%">CREATE TEMPLATE</button>
+  </div>
+  </div>
+</aside>
+<main>
+  <section class="card upload" id="viewUpload">
+    <div class="icon">&uarr;</div>
+    <h1>UPLOAD YOUR DESIGN</h1>
+    <p class="sub">Drop your JPG or PNG email design. Maximum file size: 10MB.</p>
+    <div class="accwarn" id="accWarn" role="alert" hidden>Select an email provider account in the top bar before uploading.</div>
+    <div class="tray">
+      <div class="dcards" id="dcards"></div>
+      <button class="plus" id="plus" aria-label="Add another design slot" title="Add another design (max 3)">+</button>
+    </div>
+    <div class="dcount" id="dcount"></div>
+    <button class="btn red" id="selectFile">SELECT FILE</button>
+
+    <div class="foot"><button class="btn ghost" id="startOver2">START OVER</button></div>
+  </section>
+
+<section id="viewSlice" hidden><div class="frames" id="frames"></div></section>
+
+<section id="viewAlt" hidden>
+  <button class="back" id="back">&larr; Back to Slicing</button>
+  <div class="cols" id="cols"></div>
+</section>
+
+<section id="viewDone" hidden>
+  <div class="done-h"><h1>UPLOAD COMPLETE</h1><p>Your email template has been sliced with samurai precision</p></div>
+  <div id="done"></div>
+</section>
+</main>
+<aside class="bubble" id="bubble" hidden aria-label="Validation"></aside>
+</div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="modal">
+    <h2 id="ovT">READY TO UPLOAD THIS TEMPLATE?</h2>
+    <p>Your template will be uploaded to the selected Klaviyo account exactly as it is currently configured.</p>
+    <div class="stats">
+      <div><span>Total image slices:</span><b id="sT">0</b></div>
+      <div><span>Image slices without alt text:</span><b id="sA">0</b></div>
+      <div><span>Image slices without a destination URL:</span><b id="sL">0</b></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="noAsk"> Do not show this confirmation again</label>
+    <div class="acts">
+      <button class="btn ghost" id="no">NO, REVIEW TEMPLATE</button>
+      <button class="btn yes" id="yes">YES, UPLOAD TEMPLATE</button>
+    </div>
+  </div>
+</div>
+<button class="top" id="top" aria-label="Back to top">&uarr;</button>
+
+<div class="status">
+  <span>Session: <b>00:00</b> &nbsp; <span class="ok">&#9679; Connected</span> &nbsp;|&nbsp; <span id="stText">Upload your design</span></span>
+  <span>Progress: <b style="color:var(--gold)" id="pct">0%</b></span>
+</div>
+
+<script>
+const providers=[
+ "swarva","LeDoche Haircare","Madluvv","AlginatePlus","Katoura","Verden Limited",
+ "My Gift Stop","My Medi Friend","autonomy inc."
+].map(n=>({name:n,sub:"Klaviyo (OAuth)"}));
+let selected=null;
+const $=id=>document.getElementById(id);
+const dd=$("dd"),btn=$("ddBtn"),list=$("list"),search=$("search");
+
+function render(){
+  const q=search.value.trim().toLowerCase();
+  const items=providers.filter(p=>p.name.toLowerCase().includes(q));
+  list.innerHTML="";
+  if(!items.length){list.innerHTML='<div class="empty">No integrations match your search.</div>';return}
+  items.forEach(p=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="opt"+(selected===p.name?" sel":"");
+    b.setAttribute("role","option");
+    b.innerHTML='<span><strong></strong><small>Last upload succeeded</small>'+
+      (selected===p.name?'<small class="s">Selected for upload</small>':'')+
+      '</span><span class="badge">Connected</span>';
+    b.querySelector("strong").textContent=p.name+" \u00b7 "+p.sub;
+    b.onclick=()=>{
+      selected=p.name;
+      $("ddVal").textContent=p.name+" \u00b7 "+p.sub;
+      $("ddBadge").hidden=false;
+      accOk();
+      render();close();
+    };
+    list.appendChild(b);
+  });
+}
+function open_(){dd.classList.add("open");btn.setAttribute("aria-expanded","true");search.focus()}
+function close(){dd.classList.remove("open");btn.setAttribute("aria-expanded","false")}
+btn.onclick=()=>dd.classList.contains("open")?close():open_();
+search.oninput=render;
+document.addEventListener("click",e=>{if(!dd.contains(e.target))close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+render();
+
+/* ---- flow ---- */
+const layout=document.querySelector(".layout");
+const MW={1:"760px",2:"1040px",3:"1320px"};
+const stepEls=[...document.querySelectorAll("#steps .step")];
+function setStep(n){
+  stepEls.forEach((el,i)=>{
+    el.classList.toggle("done",i<n-1||n===5);
+    el.classList.toggle("on",i===n-1);
+    el.querySelector(".n").textContent=(i<n-1||n===5)?"\u2713":i+1;
+  });
+  $("viewUpload").hidden=n>=3;
+  $("viewSlice").hidden=n!==3;
+  $("viewAlt").hidden=n!==4;
+  $("viewDone").hidden=n!==5;
+  $("controls").hidden=n!==3;
+  $("controls2").hidden=n!==4;
+  $("bubble").hidden=n!==4;
+  layout.classList.toggle("s4",n===4);
+  layout.style.setProperty("--mw",n>=3?MW[Math.min(designs.length||1,3)]:"760px");
+  $("stText").textContent=["Upload your design","Upload your design","Slice your design","Generate alt texts","Upload complete"][n-1]||"";
+  $("pct").textContent=["0%","20%","40%","80%","100%"][n-1]||"";
+  window.scrollTo(0,0);placeTop();
+}
+/* ---- designs tray: up to 3 slots, each can take a file, a Figma frame or a Canva design ---- */
+let designs=[];
+let slots=[{d:null,mode:""}];
+const heroes=["#dbe8f1","#1f4f9a","#f1e6d8"];
+const TW={1:"380px",2:"560px",3:"100%"};
+function accOk(){$("accWarn").hidden=true;dd.classList.remove("err")}
+function needAccount(){
+  if(selected)return false;
+  $("accWarn").hidden=false;dd.classList.remove("err");void dd.offsetWidth;dd.classList.add("err");
+  setTimeout(open_,0); /* after the click that got us here has finished closing menus */
+  scrollTo({top:0,behavior:"smooth"});
+  return true;
+}
+function fill(i,src){
+  if(needAccount())return;
+  const n=i+1;
+  slots[i]={d:{src,name:src==="Figma"?"Figma frame "+n:src==="Canva"?"Canva design "+n:"design-"+n+".png",
+    meta:src==="Upload"?"Uploaded just now":"Imported from "+src,hero:heroes[i%3]},mode:""};
+  renderTray();
+}
+function renderTray(){
+  designs=slots.filter(x=>x.d).map(x=>x.d);
+  const n=designs.length;
+  $("plus").disabled=slots.length>=3;
+  $("plus").title=slots.length>=3?"Maximum 3 designs":"Add another design (max 3)";
+  document.querySelector(".tray").style.maxWidth=TW[slots.length];
+  $("dcount").textContent=n?n+" of 3 designs added":"Add up to 3 designs";
+  $("selectFile").textContent=n?"CONTINUE":"SELECT FILE";
+  $("dcards").innerHTML=slots.map((sl,i)=>{
+    const rm='<button class="rm" data-act="rm" data-i="'+i+'" aria-label="Remove">\u2715</button>';
+    if(sl.d){
+      const d=sl.d,dark=d.hero==="#1f4f9a";
+      return '<div class="dc">'+rm+
+        '<div class="th" style="background:#fff"><div style="height:24px;background:#fff"><i style="width:34%"></i></div>'+
+        '<div style="flex:1;background:'+d.hero+'"><i style="width:62%;height:8px;background:'+(dark?"#fff":"#2b2b2b")+'"></i><i style="width:48%;height:8px;background:'+(dark?"#fff":"#2b2b2b")+'"></i><i class="pl"></i></div></div>'+
+        '<div class="in"><strong>'+d.name+'</strong><small>'+d.meta+'</small><small>Design '+(i+1)+'</small></div></div>';
+    }
+    let inner;
+    if(sl.mode==="figma") inner='<input class="field" placeholder="figma.com" aria-label="Figma link"><button class="so gold" data-act="figmago" data-i="'+i+'">IMPORT FIGMA FRAME</button><button class="lnk" data-act="cancel" data-i="'+i+'">Cancel</button>';
+    else if(sl.mode==="canva") inner='<select class="field" aria-label="Canva account"><option>Canva team sample</option></select><button class="so" data-act="canvago" data-i="'+i+'">BROWSE CANVA DESIGNS</button><button class="lnk" data-act="cancel" data-i="'+i+'">Cancel</button>';
+    else inner='<span class="cap">OR IMPORT FROM</span><button class="so" data-act="figma" data-i="'+i+'">FIGMA</button><button class="so" data-act="canva" data-i="'+i+'">CANVA</button>';
+    return '<div class="slot">'+(slots.length>1?rm:'')+
+      (sl.mode?'':'<button class="sp1" data-act="up" data-i="'+i+'" aria-label="Upload a file">+</button>')+inner+'</div>';
+  }).join("");
+}
+$("plus").onclick=()=>{if(slots.length<3){slots.push({d:null,mode:""});renderTray()}};
+$("dcards").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const i=+b.dataset.i,act=b.dataset.act;
+  if(act==="up")fill(i,"Upload");
+  else if(act==="figma"||act==="canva"){slots[i].mode=act;renderTray()}
+  else if(act==="cancel"){slots[i].mode="";renderTray()}
+  else if(act==="figmago")fill(i,"Figma");
+  else if(act==="canvago")fill(i,"Canva");
+  else if(act==="rm"){
+    if(slots.length>1)slots.splice(i,1);else slots[0]={d:null,mode:""};
+    renderTray();
+  }
+});
+$("selectFile").onclick=function(){
+  if(!designs.length){fill(Math.max(0,slots.findIndex(x=>!x.d)),"Upload");return}
+  this.textContent="UPLOADING...";this.disabled=true;
+  setStep(2); /* highlight Prepare briefly so it looks like the image was processed */
+  setTimeout(()=>{buildSlice();setStep(3);this.textContent="CONTINUE";this.disabled=false},1200);
+};
+renderTray();
+function reset(){slots=[{d:null,mode:""}];renderTray();setStep(1)}
+$("startOver").onclick=reset;
+$("startOver2").onclick=reset;
+$("confirm").onclick=()=>{buildAlt();setStep(4)};
+$("back").onclick=()=>setStep(3);
+
+/* ---- slice lines ---- */
+const mock=(hero,dark)=>{const hb=dark?"background:#fff;":"";return `
+<div class="blk" style="height:110px"><div style="font-weight:700;letter-spacing:1px;color:#2b2b2b;font-size:22px">[Logo]</div></div>
+<div class="blk" style="height:560px;background:${hero};justify-content:flex-start;padding-top:52px">
+  <div class="b h" style="${hb}width:78%"></div><div class="b h" style="${hb}width:66%"></div>
+  <div class="pill" style="margin-top:6px"><i></i></div>
+  <div class="ph" style="width:100%;height:290px;margin-top:10px;border-radius:0"></div>
+</div>
+<div class="blk" style="height:340px;gap:22px">
+  <div class="b" style="width:46%"></div>
+  <div class="row">
+    <div class="col"><div class="ph" style="width:100%;height:150px"></div><div class="b l" style="width:80%"></div><div class="b" style="width:50%;height:12px"></div></div>
+    <div class="col"><div class="ph" style="width:100%;height:150px"></div><div class="b l" style="width:80%"></div><div class="b" style="width:50%;height:12px"></div></div>
+    <div class="col"><div class="ph" style="width:100%;height:150px"></div><div class="b l" style="width:80%"></div><div class="b" style="width:50%;height:12px"></div></div>
+  </div>
+</div>
+<div class="blk" style="height:280px;background:#eef0ec">
+  <div class="b h" style="width:60%"></div><div class="b l" style="width:70%"></div><div class="b l" style="width:55%"></div>
+  <div style="border:2px solid #848d82;border-radius:30px;height:46px;width:220px;display:grid;place-items:center"><i style="display:block;height:10px;width:50%;background:#848d82;border-radius:3px"></i></div>
+</div>
+<div class="blk" style="height:260px;background:#f7f3ee">
+  <div style="display:flex;gap:6px">${'<i style="width:18px;height:18px;background:#f5b400;border-radius:3px"></i>'.repeat(5)}</div>
+  <div class="b" style="width:72%"></div><div class="b" style="width:58%"></div><div class="b l" style="width:30%"></div>
+</div>
+<div class="blk" style="height:220px;background:#f0f0f0">
+  <div style="display:flex;gap:12px">${'<i style="width:34px;height:34px;border-radius:50%;background:#c9c9c9"></i>'.repeat(3)}</div>
+  <div class="b l" style="width:60%"></div><div class="b l" style="width:45%"></div><div class="b l" style="width:25%"></div>
+</div>`};
+function updateCount(){
+  const n=document.querySelectorAll("#frames .slice").length;
+  $("count").textContent=n+(n===1?" line":" lines");
+  $("fname").textContent=designs.length>1?designs.length+" designs":"Slice 1.png";
+}
+function addLine(cv,y){
+  const l=document.createElement("div");
+  l.className="slice";l.style.top=y+"px";l.title="Drag to move, double-click to delete";
+  l.addEventListener("dblclick",e=>{e.stopPropagation();l.remove();updateCount()});
+  l.addEventListener("pointerdown",e=>{
+    e.preventDefault();l.setPointerCapture(e.pointerId);l.classList.add("drag");
+    const move=ev=>{
+      const r=cv.getBoundingClientRect();
+      l.style.top=Math.max(0,Math.min(r.height,ev.clientY-r.top))+"px";
+    };
+    const up=()=>{l.classList.remove("drag");l.removeEventListener("pointermove",move);l.removeEventListener("pointerup",up)};
+    l.addEventListener("pointermove",move);l.addEventListener("pointerup",up);
+  });
+  cv.appendChild(l);updateCount();
+}
+function buildSlice(){
+  const fr=$("frames");
+  fr.innerHTML="";
+  fr.style.gridTemplateColumns="repeat("+designs.length+",minmax(0,1fr))";
+  fr.classList.toggle("m",designs.length>1);
+  designs.forEach((d,i)=>{
+    const f=document.createElement("div");
+    f.innerHTML='<div class="fl"></div><div class="frame"><div class="canvas">'+mock(d.hero,i===1)+'</div></div>';
+    f.querySelector(".fl").textContent=d.name;
+    const cv=f.querySelector(".canvas");
+    fr.appendChild(f);
+    [110,370,670,990,1250].forEach(y=>addLine(cv,y));
+    cv.addEventListener("dblclick",e=>addLine(cv,e.clientY-cv.getBoundingClientRect().top));
+  });
+}
+
+/* ---- back to top (sits just right of the main column) ---- */
+const topBtn=$("top"),mainEl=document.querySelector("main");
+function placeTop(){
+  if(innerWidth<=1180){topBtn.style.left="auto";topBtn.style.right="16px";return}
+  topBtn.style.right="auto";
+  topBtn.style.left=Math.min(mainEl.getBoundingClientRect().right-12,innerWidth-62)+"px";
+}
+addEventListener("scroll",()=>topBtn.classList.toggle("show",scrollY>150),{passive:true});
+addEventListener("resize",placeTop);
+topBtn.onclick=()=>scrollTo({top:0,behavior:"smooth"});
+placeTop();
+
+/* ---- step 4: alt texts + links, one column per design ---- */
+const bgs=["#ffffff","#dbe8f1","#f4f4f4","#eef0ec","#f7f3ee","#f0f0f0"];
+const LOREM="Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
+function uni(){const b=document.createElement("button");b.className="uni";b.textContent="+ ADD UNIVERSAL CONTENT";return b}
+function buildAlt(){
+  const counts=[...document.querySelectorAll("#frames .canvas")].map(c=>c.querySelectorAll(".slice").length+1);
+  const cols=$("cols"),bub=$("bubble");
+  cols.innerHTML="";bub.innerHTML="";
+  cols.style.gridTemplateColumns="repeat("+counts.length+",minmax(0,1fr))";
+  cols.classList.toggle("m",counts.length>1);
+  counts.forEach((n,di)=>{
+    const col=document.createElement("div");col.className="col4";
+    col.innerHTML='<div class="tpl"><label>TEMPLATE NAME</label><input class="field tn" maxlength="255"><div class="hl"><span>Leading and trailing spaces are removed on upload.</span><span class="tc"></span></div></div><div class="cl"></div>';
+    const tn=col.querySelector(".tn");tn.value="Slice"+(di+1);
+    col.querySelector(".tc").textContent=tn.value.length+"/255";
+    const cl=col.querySelector(".cl");cl.appendChild(uni());
+    for(let i=0;i<n;i++){
+      const c=document.createElement("div");c.className="sc";
+      c.innerHTML='<button class="x" aria-label="Remove slice">\u2715</button>'+
+        '<div class="tg"><button class="chip">MOBILE</button><span class="sp"></span><button class="chip on" data-m="1">IMAGE</button><button class="chip" data-m="1">TEXT</button></div>'+
+        '<div class="thumb" style="background:'+bgs[i%6]+'"><i style="width:'+(40+(i*13)%35)+'%"></i><i style="width:'+(25+(i*17)%30)+'%;background:#c9c9c9;height:9px"></i></div>'+
+        '<div class="alt"><h3>ALT TEXT</h3><button class="ai">IMPROVE ALT-TEXT WITH AI</button></div>'+
+        '<textarea class="field a"></textarea>'+
+        '<h3>SLICE '+(i+1)+' LINK (OPTIONAL)</h3><input class="field l">';
+      c.querySelector(".a").value=LOREM;c.querySelector(".l").value="[link here]";
+      cl.appendChild(c);cl.appendChild(uni());
+    }
+    cols.appendChild(col);
+    const bp=document.createElement("div");bp.className="bp";
+    bp.innerHTML='<h4 class="bt"></h4><div class="r"><span>Alt texts</span><b class="vA"></b></div><div class="pb"><span class="pA"></span></div><div class="r"><span>Links</span><b class="vL"></b></div><div class="pb"><span class="pL"></span></div><div class="r m"><span>Missing alt text</span><b class="mA"></b></div><div class="r m"><span>Missing links</span><b class="mL"></b></div>';
+    bub.appendChild(bp);
+  });
+  validate();
+}
+function validate(){
+  const cols=[...document.querySelectorAll("#cols .col4")],ps=[...document.querySelectorAll("#bubble .bp")];
+  cols.forEach((col,i)=>{
+    const cs=[...col.querySelectorAll(".sc")],t=cs.length,p=ps[i];
+    const a=cs.filter(c=>c.querySelector(".a").value.trim()).length;
+    const l=cs.filter(c=>c.querySelector(".l").value.trim()).length;
+    const name=col.querySelector(".tn").value.trim();
+    p.querySelector(".bt").textContent=cols.length>1?(name||"Untitled template"):"PROGRESS";
+    p.querySelector(".vA").textContent=a+"/"+t;p.querySelector(".vL").textContent=l+"/"+t;
+    p.querySelector(".pA").style.width=(t?a/t*100:100)+"%";p.querySelector(".pL").style.width=(t?l/t*100:100)+"%";
+    p.querySelector(".mA").textContent=t-a;p.querySelector(".mL").textContent=t-l;
+  });
+}
+function stats(){
+  const cs=[...document.querySelectorAll("#cols .sc")];
+  return{t:cs.length,a:cs.filter(c=>!c.querySelector(".a").value.trim()).length,l:cs.filter(c=>!c.querySelector(".l").value.trim()).length};
+}
+function autofill(){
+  if($("autofill").getAttribute("aria-checked")!=="true")return;
+  document.querySelectorAll("#cols .l").forEach(i=>{if(!i.value.trim())i.value="[link here]"});
+}
+$("cols").addEventListener("input",e=>{
+  if(e.target.classList.contains("tn"))e.target.closest(".col4").querySelector(".tc").textContent=e.target.value.length+"/255";
+  validate();
+});
+$("cols").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest(".x")){const c=t.closest(".sc");c.nextElementSibling?.remove();c.remove();validate()}
+  else if(t.classList.contains("ai")){t.closest(".sc").querySelector(".a").value=LOREM+" Improved.";validate()}
+  else if(t.classList.contains("chip")){
+    if(t.dataset.m){t.parentNode.querySelectorAll("[data-m]").forEach(b=>b.classList.remove("on"));t.classList.add("on")}
+    else t.classList.toggle("on");
+  }
+});
+$("autofill").onclick=function(){
+  this.setAttribute("aria-checked",this.getAttribute("aria-checked")!=="true");autofill();validate();
+};
+
+/* ---- confirmation popup ---- */
+const TIMES=["4m 39s","3m 12s","5m 01s"];
+function buildDone(){
+  const cols=[...document.querySelectorAll("#cols .col4")],N=cols.length,box=$("done");
+  box.className="n"+N;box.innerHTML="";
+  const acts='<button class="btn red" data-a="again">\u2191 UPLOAD ANOTHER</button><button class="btn yel" data-a="klaviyo">OPEN IN KLAVIYO \u2197</button><button class="btn ghost" data-a="dash">GO TO DASHBOARD</button>';
+  cols.forEach((col,i)=>{
+    const d=designs[i];
+    const rc=document.createElement("div");rc.className="rc";
+    rc.innerHTML='<div class="prev"><div class="canvas">'+mock(d.hero,d.hero==="#1f4f9a")+'</div></div><div class="dt">'+
+      '<div class="rr"><div class="rl"><i></i>TEMPLATE NAME</div><div class="rv nm"></div></div>'+
+      '<div class="rr"><div class="rl"><i></i>SLICES UPLOADED</div><div class="rv g sl"></div></div>'+
+      '<div class="rr"><div class="rl"><i></i>TOTAL TIME</div><div class="rv tt"></div></div>'+
+      '<div class="rr"><div class="rl"><i></i>FILE</div><div class="rv f fl2"></div></div>'+
+      '<div class="rr"><div class="rl"><i></i>UPLOADED TO ACCOUNT</div><div class="rv ac"></div><div class="rv f acs"></div></div>'+
+      '<div class="acts2">'+acts+'</div>'+'</div>';
+    rc.querySelector(".nm").textContent=col.querySelector(".tn").value.trim()||"Untitled template";
+    rc.querySelector(".sl").textContent=col.querySelectorAll(".sc").length;
+    rc.querySelector(".tt").textContent=TIMES[i];
+    rc.querySelector(".fl2").textContent=d.name;
+    const acc=providers.find(x=>x.name===selected)||providers[0];
+    rc.querySelector(".ac").textContent=acc.name;
+    rc.querySelector(".acs").textContent=acc.sub;
+    box.appendChild(rc);
+  });
+}
+$("viewDone").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  if(b.dataset.a==="again")reset();
+});
+function doUpload(){
+  buildDone();setStep(5);
+}
+function closeOv(){$("ov").classList.remove("show");$("create").focus()}
+$("create").onclick=function(){
+  if($("noAsk").checked){doUpload();return}
+  const st=stats();
+  $("sT").textContent=st.t;$("sA").textContent=st.a;$("sL").textContent=st.l;
+  $("sA").className=st.a?"warn":"";$("sL").className=st.l?"warn":"";
+  $("ov").classList.add("show");$("no").focus();
+};
+$("no").onclick=closeOv;
+$("yes").onclick=()=>{closeOv();doUpload()};
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))closeOv()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("show"))closeOv()});
+</script>
+</body>
+</html>
