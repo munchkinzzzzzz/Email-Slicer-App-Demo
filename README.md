@@ -4,7 +4,4 @@ This project is a UI/UX demonstration created to showcase potential design impro
 
 This demo is intended solely as a design suggestion and proof of concept. It does not represent ownership of, or any claim to, the original application, brand, source code, intellectual property, or underlying functionality. The purpose of this redesign is to provide constructive ideas that may enhance usability, aesthetics, and overall user engagement while respecting the original product and its creators.
 
-The goal is simply to demonstrate how the existing experience could be further refined through thoughtful design exploration and modern UI practices.
-
-
 https://email-slicer.com/
